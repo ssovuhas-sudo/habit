@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#F5F6F8">
+<title>HABIT</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root{--bg:#F5F6F8;--text:#17181B;--sub:#7A7E87;--accent:#8BAEFF;--lav:#B9A7FF;--glass:rgba(255,255,255,.55);--glass-b:rgba(255,255,255,.75);--field:rgba(255,255,255,.5);--cell:rgba(23,24,27,.06);--shadow:0 10px 30px rgba(20,25,40,.08)}
+[data-theme=dark]{--bg:#16171B;--text:#F2F3F5;--sub:#8E929B;--glass:rgba(42,44,52,.55);--glass-b:rgba(255,255,255,.12);--field:rgba(255,255,255,.06);--cell:rgba(255,255,255,.07);--shadow:0 10px 30px rgba(0,0,0,.45)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:-20% -10%;z-index:-1;pointer-events:none;background:radial-gradient(35% 25% at 15% 8%,rgba(139,174,255,.45),transparent 70%),radial-gradient(35% 25% at 90% 35%,rgba(185,167,255,.4),transparent 70%),radial-gradient(40% 25% at 45% 95%,rgba(127,214,194,.25),transparent 70%)}
+[data-theme=dark] body::before{opacity:.35}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+.app{max-width:520px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 12px) 16px calc(env(safe-area-inset-bottom) + 120px)}
+.glass{background:var(--glass);-webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%);border:1px solid var(--glass-b);box-shadow:var(--shadow),inset 0 1px 0 rgba(255,255,255,.45);border-radius:22px}
+.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.top{position:sticky;top:calc(env(safe-area-inset-top) + 8px);z-index:5;display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:20px;margin-bottom:18px}
+.brand{font-weight:800;letter-spacing:.2em;font-size:15px}
+.date{flex:1;font-size:12px;color:var(--sub);text-transform:capitalize;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ib{width:36px;height:36px;border-radius:50%;border:1px solid var(--glass-b);background:transparent;display:grid;place-items:center;transition:transform .15s;flex:none}
+.ib:active{transform:scale(.9)}
+.avatar{width:36px;height:36px;border-radius:50%;border:0;background:linear-gradient(135deg,var(--accent),var(--lav));color:#fff;font-weight:700;flex:none}
+.greet h1{font-size:28px;font-weight:700;margin:0 4px 2px;letter-spacing:-.02em}
+.greet p{margin:0 4px 16px;color:var(--sub);font-size:14px}
+.sum{display:flex;align-items:center;gap:18px;padding:16px 18px;margin-bottom:18px}
+.ring{position:relative;width:84px;height:84px;flex:none}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:7;stroke-linecap:round}
+.ring .tr{stroke:var(--cell)}
+.ring .pg{stroke:url(#g);transition:stroke-dashoffset .7s cubic-bezier(.2,.8,.2,1)}
+.ring b{position:absolute;inset:0;display:grid;place-items:center;font-size:17px}
+.ring.cel{animation:cel .7s ease}
+.sum .nums{flex:1}
+.big{font-size:22px;font-weight:700}
+.lbl,.meta{font-size:13px;color:var(--sub)}
+.card{display:flex;align-items:center;gap:12px;padding:14px;margin-bottom:10px;cursor:pointer;animation:rise .45s both;transition:transform .2s,opacity .3s}
+.card:active{transform:scale(.98)}
+.card.done{opacity:.6}
+.ico{width:46px;height:46px;border-radius:15px;display:grid;place-items:center;font-size:22px;background:color-mix(in srgb,var(--c) 22%,transparent);flex:none}
+.info{flex:1;min-width:0}
+.name{font-weight:600;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.meta{margin-top:2px}
+.check{width:34px;height:34px;border-radius:50%;flex:none;border:2px solid var(--sub);background:transparent;display:grid;place-items:center;color:#fff;transition:background .25s,border-color .25s}
+.check .i{stroke-width:3;opacity:0;transition:opacity .2s}
+.check.on{background:var(--c);border-color:var(--c)}
+.check.on .i{opacity:1}
+.check.pop{animation:pop .35s}
+.check:disabled{opacity:.3}
+.hint,.empty{text-align:center;color:var(--sub);font-size:14px;padding:28px 12px}
+.card-t{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--sub);margin:4px 4px 10px}
+.stat{padding:16px;margin-bottom:12px}
+.stat .v{font-size:28px;font-weight:700;letter-spacing:-.02em}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.two .stat{margin:0}
+.bars{display:flex;align-items:flex-end;gap:10px;height:130px;margin:12px 0 6px}
+.bar{flex:1;border-radius:10px 10px 4px 4px;background:linear-gradient(180deg,var(--accent),var(--lav));min-height:4px;transition:height .6s cubic-bezier(.2,.8,.2,1)}
+.bl{display:flex;gap:10px;font-size:11px;color:var(--sub)}
+.bl span{flex:1;text-align:center}
+.heat{display:grid;grid-template-rows:repeat(7,12px);grid-auto-flow:column;grid-auto-columns:12px;gap:4px;justify-content:center}
+.heat i{border-radius:3px;background:var(--cell)}
+.grid7{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;padding:14px}
+.wd{text-align:center;font-size:11px;color:var(--sub);padding-bottom:4px}
+.cell{aspect-ratio:1;border:0;border-radius:12px;background:transparent;font-size:14px;display:grid;place-items:center;transition:transform .15s}
+.cell:active{transform:scale(.9)}
+.cell.today{font-weight:800;box-shadow:inset 0 0 0 1.5px var(--accent)}
+.cell.sel{box-shadow:inset 0 0 0 2px var(--text)}
+.cell:disabled{opacity:.25}
+.calhead{display:flex;align-items:center;justify-content:space-between;padding:12px 14px 0;font-weight:700;text-transform:capitalize}
+.dayl{padding:8px 16px}
+.row{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--cell)}
+.row:last-child{border:0}
+.dock{position:fixed;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 14px);display:flex;justify-content:center;align-items:center;gap:12px;z-index:10;pointer-events:none}
+.tabs{pointer-events:auto;position:relative;display:flex;width:250px;height:60px;padding:4px;border-radius:999px}
+.pill{position:absolute;top:4px;bottom:4px;left:4px;width:calc((100% - 8px)/3);border-radius:999px;background:var(--glass-b);transition:transform .4s cubic-bezier(.2,.8,.2,1);transform:translateX(calc(var(--i,0)*100%))}
+.tab{position:relative;flex:1;border:0;background:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11px;color:var(--sub);z-index:1;transition:color .2s}
+.tab.on{color:var(--text)}
+.fab{pointer-events:auto;width:60px;height:60px;border-radius:50%;border:0;color:#fff;background:linear-gradient(135deg,var(--accent),var(--lav));box-shadow:0 12px 30px rgba(139,174,255,.45);display:grid;place-items:center;transition:transform .2s}
+.fab:active{transform:scale(.9)}
+.fab .i{width:26px;height:26px;stroke-width:2.4}
+.view{display:none}
+.view.on{display:block;animation:rise .4s both}
+.btn{width:100%;padding:14px;border:0;border-radius:16px;background:var(--accent);color:#0b1020;font-weight:700;font-size:16px;margin-top:10px;transition:transform .15s;display:block}
+.btn:active{transform:scale(.97)}
+.btn.ghost{background:transparent;border:1px solid var(--glass-b);color:var(--text)}
+.btn.danger{background:rgba(255,69,58,.14);color:#ff453a}
+.wrap{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.25);opacity:0;pointer-events:none;transition:opacity .3s;display:flex;align-items:flex-end;justify-content:center}
+.wrap.open{opacity:1;pointer-events:auto}
+.sheet{width:100%;max-width:520px;max-height:90vh;overflow-y:auto;border-radius:28px 28px 0 0;padding:12px 18px calc(env(safe-area-inset-bottom) + 22px);transform:translateY(105%);transition:transform .42s cubic-bezier(.2,.8,.2,1);background:var(--bg)}
+.wrap.open .sheet{transform:none}
+.grab{width:40px;height:5px;border-radius:3px;background:var(--sub);opacity:.4;margin:0 auto 14px}
+.sheet h2{margin:0 0 12px;font-size:20px}
+.lab{font-size:12px;color:var(--sub);margin:16px 0 8px;text-transform:uppercase;letter-spacing:.06em}
+.field{width:100%;padding:13px 14px;border-radius:14px;border:1px solid var(--glass-b);background:var(--field);font-size:16px;outline:none;display:block}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{padding:8px 13px;border-radius:999px;border:1px solid var(--glass-b);background:transparent;font-size:13px}
+.chip.on{background:var(--text);color:var(--bg);border-color:transparent}
+.icons{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
+.ico-opt{height:44px;border-radius:14px;border:1px solid var(--glass-b);background:transparent;font-size:20px}
+.ico-opt.on{background:var(--cell);box-shadow:inset 0 0 0 2px var(--text)}
+.sw{width:34px;height:34px;border-radius:50%;border:3px solid transparent}
+.sw.on{border-color:var(--text)}
+.seg{display:flex;padding:3px;border-radius:12px;background:var(--cell)}
+.seg button{flex:1;border:0;background:transparent;padding:9px 0;border-radius:10px;font-size:14px;color:var(--sub)}
+.seg button.on{background:var(--glass-b);color:var(--text);box-shadow:0 2px 8px rgba(0,0,0,.08)}
+.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 92px);transform:translate(-50%,16px);opacity:0;transition:.3s;z-index:30;padding:10px 16px;border-radius:999px;font-size:14px;white-space:nowrap;pointer-events:none;background:var(--text);color:var(--bg)}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+@keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@keyframes pop{0%{transform:scale(.7)}60%{transform:scale(1.15)}100%{transform:scale(1)}}
+@keyframes cel{0%{transform:scale(1)}40%{transform:scale(1.08)}100%{transform:scale(1)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8BAEFF"/><stop offset="1" stop-color="#B9A7FF"/></linearGradient>
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></symbol>
+    <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></symbol>
+    <symbol id="i-cal" viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="16" rx="3"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+    <symbol id="i-chev" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></symbol>
+  </defs>
+</svg>
+
+<div class="app">
+  <header class="top glass">
+    <div class="brand">HABIT</div>
+    <div class="date" id="date"></div>
+    <button class="ib" id="gear" aria-label="Настройки"><svg class="i"><use href="#i-gear"/></svg></button>
+    <button class="avatar" id="avatar" aria-label="Профиль"></button>
+  </header>
+
+  <section class="view on" id="v-home">
+    <div class="greet"><h1 id="hi"></h1><p>Маленькие действия создают большие изменения</p></div>
+    <div class="sum glass">
+      <div class="ring" id="ring">
+        <svg viewBox="0 0 84 84"><circle class="tr" cx="42" cy="42" r="34"/><circle class="pg" id="prog" cx="42" cy="42" r="34"/></svg>
+        <b id="pct">0%</b>
+      </div>
+      <div class="nums"><div class="big"><span id="dn">0</span> из <span id="tn">0</span></div><div class="lbl">выполнено сегодня</div></div>
+    </div>
+    <div class="card-t">Сегодня</div>
+    <div id="list"></div>
+    <div class="empty" id="empty" hidden>
+      Пока нет ни одной привычки
+      <button class="btn" id="emptyAdd">Добавить первую</button>
+    </div>
+  </section>
+
+  <section class="view" id="v-stats">
+    <div class="glass stat"><div class="meta">За 7 дней</div><div class="v" id="wk">0%</div>
+      <div class="bars" id="bars"></div><div class="bl" id="bl"></div></div>
+    <div class="two">
+      <div class="glass stat"><div class="meta">Самая длинная серия</div><div class="v" id="best">0 дн.</div><div class="meta" id="bestN"></div></div>
+      <div class="glass stat"><div class="meta">Самая стабильная</div><div class="v" id="stab">—</div><div class="meta" id="stabN"></div></div>
+    </div>
+    <div class="glass stat" style="margin-top:12px"><div class="meta">Выполнено за месяц</div><div class="v" id="mon">0</div></div>
+    <div class="card-t" style="margin-top:20px">Активность за 12 недель</div>
+    <div class="glass" style="padding:16px"><div class="heat" id="heat"></div></div>
+  </section>
+
+  <section class="view" id="v-cal">
+    <div class="glass">
+      <div class="calhead">
+        <button class="ib" id="prevM" aria-label="Предыдущий месяц"><svg class="i"><use href="#i-chev"/></svg></button>
+        <span id="calT"></span>
+        <button class="ib" id="nextM" aria-label="Следующий месяц"><svg class="i" style="transform:scaleX(-1)"><use href="#i-chev"/></svg></button>
+      </div>
+      <div class="grid7" id="grid"></div>
+    </div>
+    <div class="card-t" style="margin-top:20px" id="dayT"></div>
+    <div class="glass dayl" id="dayL"></div>
+  </section>
+</div>
+
+<nav class="dock">
+  <div class="tabs glass" id="tabs">
+    <div class="pill" id="pill"></div>
+    <button class="tab on" data-tab="home"><svg class="i"><use href="#i-home"/></svg>Главная</button>
+    <button class="tab" data-tab="stats"><svg class="i"><use href="#i-chart"/></svg>Статистика</button>
+    <button class="tab" data-tab="cal"><svg class="i"><use href="#i-cal"/></svg>Календарь</button>
+  </div>
+  <button class="fab" id="fab" aria-label="Добавить привычку"><svg class="i"><use href="#i-plus"/></svg></button>
+</nav>
+
+<div class="wrap" id="wrap"><div class="sheet" id="sheet"></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+'use strict';
+const TG = window.Telegram && window.Telegram.WebApp;
+const KEY = 'habit_app_v1';
+const COLORS = ['#8BAEFF','#B9A7FF','#7FD6C2','#FFB38A','#FF9AA8'];
+const ICONS = ['💧','📖','🧘','🚶','🌙','💪','🎯','🧠','🥗','✍️','🎨','🎵'];
+const CATS = ['Здоровье','Продуктивность','Образование','Спорт','Личное'];
+const WD = ['Пн','Вт','Ср','Чт','Пт','Сб','Вс'];
+const DN = ['Вс','Пн','Вт','Ср','Чт','Пт','Сб'];
+const FREQ = {daily:'Каждый день', weekdays:'По будням', custom:'По дням'};
+
+// Платформенный слой: при подключении Telegram CloudStorage менять только здесь
+const Platform = {
+  load(){ try { return JSON.parse(localStorage.getItem(KEY)); } catch(e) { return null; } },
+  save(d){ try { localStorage.setItem(KEY, JSON.stringify(d)); } catch(e) {} },
+  haptic(){ if (TG && TG.HapticFeedback) TG.HapticFeedback.impactOccurred('light'); },
+  confirm(msg){ return new Promise(r => { if (TG && TG.showConfirm) TG.showConfirm(msg, r); else r(window.confirm(msg)); }); },
+  userName(){ return TG && TG.initDataUnsafe && TG.initDataUnsafe.user ? TG.initDataUnsafe.user.first_name : ''; },
+  scheme(){ return TG && TG.colorScheme ? TG.colorScheme : (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'); }
+};
+
+const $ = s => document.querySelector(s);
+const pad = n => String(n).padStart(2, '0');
+const keyOf = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+const parseKey = k => { const p = k.split('-').map(Number); return new Date(p[0], p[1] - 1, p[2]); };
+const addDays = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const byTime = (a, b) => (a.time || '99:99').localeCompare(b.time || '99:99');
+const dowMon = d => (d.getDay() + 6) % 7;
+const svg = id => '<svg class="i"><use href="#' + id + '"/></svg>';
+
+const isSched = (h, d) => h.freq === 'weekdays' ? (d.getDay() > 0 && d.getDay() < 6)
+  : h.freq === 'custom' ? (h.days || []).includes(d.getDay()) : true;
+
+function seed(){
+  const t = new Date();
+  const habits = [
+    {id:'h1', name:'Выпить воду', icon:'💧', color:COLORS[0], cat:'Здоровье', freq:'daily', time:'09:00'},
+    {id:'h2', name:'Прочитать книгу', icon:'📖', color:COLORS[1], cat:'Образование', freq:'daily', time:'21:30'},
+    {id:'h3', name:'Утренняя зарядка', icon:'🧘', color:COLORS[2], cat:'Спорт', freq:'weekdays', time:'07:30'},
+    {id:'h4', name:'Прогуляться', icon:'🚶', color:COLORS[3], cat:'Личное', freq:'daily', time:'18:00'},
+    {id:'h5', name:'Лечь спать вовремя', icon:'🌙', color:COLORS[4], cat:'Здоровье', freq:'daily', time:'23:00'}
+  ];
+  const log = {};
+  for (let i = 1; i <= 40; i++) {
+    const d = addDays(t, -i), k = keyOf(d);
+    log[k] = {};
+    habits.forEach((h, j) => { if (((i * 7 + j * 3) % 5) !== 0 && isSched(h, d)) log[k][h.id] = true; });
+  }
+  return {habits, log, settings:{theme:'system', name:''}, celebrated:''};
+}
+
+let S = Platform.load() || seed();
+const save = () => Platform.save(S);
+const isDone = (h, d) => !!(S.log[keyOf(d)] && S.log[keyOf(d)][h.id]);
+
+function toggle(h, d){
+  const k = keyOf(d);
+  S.log[k] = S.log[k] || {};
+  if (S.log[k][h.id]) delete S.log[k][h.id]; else S.log[k][h.id] = true;
+  save();
+}
+
+function dayStat(d){
+  const list = S.habits.filter(h => isSched(h, d));
+  return {total: list.length, done: list.filter(h => isDone(h, d)).length, list};
+}
+
+function streak(h){
+  let d = new Date();
+  if (isSched(h, d) && !isDone(h, d)) d = addDays(d, -1);
+  let n = 0;
+  for (let i = 0; i < 730; i++) {
+    if (isSched(h, d)) { if (isDone(h, d)) n++; else break; }
+    d = addDays(d, -1);
+  }
+  return n;
+}
+
+function bestStreak(h){
+  let best = 0, run = 0;
+  for (let i = 365; i >= 0; i--) {
+    const d = addDays(new Date(), -i);
+    if (!isSched(h, d)) continue;
+    if (isDone(h, d)) { run++; best = Math.max(best, run); } else run = 0;
+  }
+  return best;
+}
+
+function applyTheme(t){
+  const dark = t === 'dark' || (t === 'system' && Platform.scheme() === 'dark');
+  document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+  document.querySelector('meta[name=theme-color]').content = dark ? '#16171B' : '#F5F6F8';
+}
+
+function toast(msg){
+  const el = $('#toast');
+  el.textContent = msg;
+  el.classList.add('on');
+  clearTimeout(toast.t);
+  toast.t = setTimeout(() => el.classList.remove('on'), 1800);
+}
+
+/* ---------- Главная ---------- */
+function greet(){
+  const h = new Date().getHours();
+  const g = h < 5 ? 'Доброй ночи' : h < 12 ? 'Доброе утро' : h < 18 ? 'Добрый день' : 'Добрый вечер';
+  const n = S.settings.name || Platform.userName();
+  return n ? g + ', ' + esc(n) : g;
+}
+
+function setRing(pct){
+  const C = 2 * Math.PI * 34, p = $('#prog');
+  p.style.strokeDasharray = C;
+  p.style.strokeDashoffset = C * (1 - pct / 100);
+}
+
+function updateSummary(){
+  const t = new Date(), st = dayStat(t);
+  const pct = st.total ? Math.round(st.done / st.total * 100) : 0;
+  $('#pct').textContent = pct + '%';
+  $('#dn').textContent = st.done;
+  $('#tn').textContent = st.total;
+  setRing(pct);
+  const k = keyOf(t);
+  if (pct === 100 && st.total > 0 && S.celebrated !== k) {
+    S.celebrated = k; save();
+    const r = $('#ring');
+    r.classList.remove('cel'); void r.offsetWidth; r.classList.add('cel');
+    toast('Все привычки на сегодня выполнены');
+  }
+}
+
+function cardHTML(h, i){
+  const dn = isDone(h, new Date());
+  return '<div class="card glass' + (dn ? ' done' : '') + '" data-id="' + h.id + '" style="--c:' + h.color + ';animation-delay:' + (i * 60) + 'ms">' +
+    '<div class="ico">' + esc(h.icon) + '</div>' +
+    '<div class="info"><div class="name">' + esc(h.name) + '</div>' +
+    '<div class="meta">' + (h.time ? h.time + ' · ' : '') + 'серия ' + streak(h) + ' дн.</div></div>' +
+    '<button class="check' + (dn ? ' on' : '') + '" data-check="' + h.id + '" aria-label="Отметить">' + svg('i-check') + '</button></div>';
+}
+
+function renderHome(){
+  $('#hi').innerHTML = greet();
+  $('#date').textContent = new Date().toLocaleDateString('ru-RU', {weekday:'long', day:'numeric', month:'long'});
+  $('#avatar').textContent = ((S.settings.name || Platform.userName() || 'H').trim()[0] || 'H').toUpperCase();
+  const st = dayStat(new Date());
+  let html = st.list.slice().sort(byTime).map(cardHTML).join('');
+  if (S.habits.length && !st.list.length) html = '<div class="hint">Сегодня привычек нет. Они появятся по дням недели.</div>';
+  $('#list').innerHTML = html;
+  $('#empty').hidden = S.habits.length > 0;
+  updateSummary();
+}
+
+function toggleHome(id){
+  const h = S.habits.find(x => x.id === id);
+  if (!h) return;
+  const t = new Date();
+  toggle(h, t);
+  Platform.haptic();
+  const card = document.querySelector('.card[data-id="' + id + '"]');
+  const dn = isDone(h, t);
+  card.classList.toggle('done', dn);
+  const b = card.querySelector('.check');
+  b.classList.toggle('on', dn);
+  if (dn) { b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop'); }
+  card.querySelector('.meta').textContent = (h.time ? h.time + ' · ' : '') + 'серия ' + streak(h) + ' дн.';
+  updateSummary();
+}
+
+/* ---------- Шторки ---------- */
+function openSheet(html, bind){
+  $('#sheet').innerHTML = '<div class="grab"></div>' + html;
+  if (bind) bind($('#sheet'));
+  $('#wrap').classList.add('open');
+}
+function closeSheet(){ $('#wrap').classList.remove('open'); }
+
+function openHabit(id){
+  const h = S.habits.find(x => x.id === id);
+  if (!h) return;
+  const total = Object.values(S.log).reduce((n, day) => n + (day[h.id] ? 1 : 0), 0);
+  const sched = h.freq === 'custom'
+    ? (h.days || []).slice().sort((a, b) => dowMon({getDay:()=>a}) - dowMon({getDay:()=>b})).map(d => DN[d]).join(', ')
+    : FREQ[h.freq];
+  openSheet(
+    '<div style="display:flex;align-items:center;gap:14px">' +
+      '<div class="ico" style="--c:' + h.color + ';width:56px;height:56px;font-size:28px">' + esc(h.icon) + '</div>' +
+      '<div><h2 style="margin:0">' + esc(h.name) + '</h2><div class="meta">' + esc(h.cat) + '</div></div></div>' +
+    '<div class="lab">Расписание</div><div>' + sched + (h.time ? ' · ' + h.time : '') + '</div>' +
+    '<div class="lab">Статистика</div><div>Серия: ' + streak(h) + ' дн. · Лучшая: ' + bestStreak(h) + ' дн. · Всего: ' + total + '</div>' +
+    '<button class="btn danger" id="del">Удалить привычку</button>' +
+    '<button class="btn ghost" id="close">Закрыть</button>',
+    root => {
+      root.querySelector('#close').onclick = closeSheet;
+      root.querySelector('#del').onclick = async () => {
+        if (await Platform.confirm('Удалить «' + h.name + '»?')) {
+          S.habits = S.habits.filter(x => x.id !== id);
+          save(); closeSheet(); renderAll(); toast('Привычка удалена');
+        }
+      };
+    });
+}
+
+function openAdd(){
+  const D = {icon:ICONS[0], color:COLORS[0], cat:CATS[0], freq:'daily', days:[1,2,3,4,5]};
+  openSheet(
+    '<h2>Новая привычка</h2>' +
+    '<form id="fAdd" autocomplete="off">' +
+      '<input class="field" id="fName" maxlength="40" placeholder="Например, медитация">' +
+      '<div class="lab">Иконка</div>' +
+      '<div class="icons">' + ICONS.map(i => '<button type="button" class="ico-opt' + (i === D.icon ? ' on' : '') + '" data-k="icon" data-v="' + i + '">' + i + '</button>').join('') + '</div>' +
+      '<div class="lab">Цвет</div>' +
+      '<div class="chips" style="gap:12px">' + COLORS.map(c => '<button type="button" class="sw' + (c === D.color ? ' on' : '') + '" style="background:' + c + '" data-k="color" data-v="' + c + '"></button>').join('') + '</div>' +
+      '<div class="lab">Категория</div>' +
+      '<div class="chips">' + CATS.map(c => '<button type="button" class="chip' + (c === D.cat ? ' on' : '') + '" data-k="cat" data-v="' + c + '">' + c + '</button>').join('') + '</div>' +
+      '<div class="lab">Частота</div>' +
+      '<div class="seg">' + Object.keys(FREQ).map(f => '<button type="button" class="' + (f === D.freq ? 'on' : '') + '" data-k="freq" data-v="' + f + '">' + FREQ[f] + '</button>').join('') + '</div>' +
+      '<div class="chips" id="dayChips" style="margin-top:10px;display:none">' + [1,2,3,4,5,6,0].map(d => '<button type="button" class="chip' + (D.days.includes(d) ? ' on' : '') + '" data-day="' + d + '">' + DN[d] + '</button>').join('') + '</div>' +
+      '<div class="lab">Напоминание</div>' +
+      '<input class="field" type="time" id="fTime">' +
+      '<button class="btn" type="submit">Добавить привычку</button>' +
+    '</form>',
+    root => {
+      const f = root.querySelector('#fAdd');
+      f.addEventListener('click', e => {
+        const b = e.target.closest('button');
+        if (!b || b.type === 'submit') return;
+        if (b.dataset.day !== undefined) {
+          const d = +b.dataset.day;
+          D.days = D.days.includes(d) ? D.days.filter(x => x !== d) : D.days.concat(d);
+          b.classList.toggle('on', D.days.includes(d));
+          return;
+        }
+        const k = b.dataset.k;
+        D[k] = b.dataset.v;
+        f.querySelectorAll('[data-k="' + k + '"]').forEach(x => x.classList.toggle('on', x === b));
+        if (k === 'freq') root.querySelector('#dayChips').style.display = D.freq === 'custom' ? 'flex' : 'none';
+      });
+      f.addEventListener('submit', e => {
+        e.preventDefault();
+        const nameEl = root.querySelector('#fName');
+        const name = nameEl.value.trim();
+        if (!name) { nameEl.focus(); return; }
+        if (D.freq === 'custom' && !D.days.length) { toast('Выбери хотя бы один день'); return; }
+        S.habits.push({
+          id: 'h' + Date.now().toString(36), name: name, icon: D.icon, color: D.color, cat: D.cat,
+          freq: D.freq, days: D.freq === 'custom' ? D.days.slice() : undefined,
+          time: root.querySelector('#fTime').value
+        });
+        save(); closeSheet(); renderAll(); Platform.haptic(); toast('Привычка добавлена');
+      });
+    });
+}
+
+function openSettings(){
+  const th = S.settings.theme;
+  openSheet(
+    '<h2>Настройки</h2>' +
+    '<div class="lab">Имя</div>' +
+    '<input class="field" id="sName" maxlength="24" value="' + esc(S.settings.name) + '" placeholder="' + esc(Platform.userName() || 'Как тебя зовут') + '">' +
+    '<div class="lab">Тема</div>' +
+    '<div class="seg" id="sTheme">' + [['system','Авто'],['light','Светлая'],['dark','Тёмная']].map(([v,l]) => '<button type="button" class="' + (v === th ? 'on' : '') + '" data-v="' + v + '">' + l + '</button>').join('') + '</div>' +
+    '<button class="btn" id="sSave">Сохранить</button>' +
+    '<button class="btn danger" id="sReset">Удалить все данные</button>' +
+    '<button class="btn ghost" id="sClose">Закрыть</button>',
+    root => {
+      let theme = th;
+      root.querySelector('#sTheme').onclick = e => {
+        const b = e.target.closest('button');
+        if (!b) return;
+        theme = b.dataset.v;
+        root.querySelectorAll('#sTheme button').forEach(x => x.classList.toggle('on', x === b));
+        applyTheme(theme);
+      };
+      root.querySelector('#sSave').onclick = () => {
+        S.settings.name = root.querySelector('#sName').value.trim();
+        S.settings.theme = theme;
+        save(); closeSheet(); renderAll(); toast('Сохранено');
+      };
+      root.querySelector('#sClose').onclick = () => { applyTheme(S.settings.theme); closeSheet(); };
+      root.querySelector('#sReset').onclick = async () => {
+        if (await Platform.confirm('Удалить все привычки и историю?')) {
+          S = {habits:[], log:{}, settings:S.settings, celebrated:''};
+          save(); closeSheet(); renderAll(); toast('Данные удалены');
+        }
+      };
+    });
+}
+
+/* ---------- Статистика ---------- */
+function renderStats(){
+  const t = new Date();
+  const days = [];
+  for (let i = 6; i >= 0; i--) days.push(addDays(t, -i));
+  const ds = days.map(dayStat);
+  const tot = ds.reduce((n, x) => n + x.total, 0), don = ds.reduce((n, x) => n + x.done, 0);
+  $('#wk').textContent = (tot ? Math.round(don / tot * 100) : 0) + '%';
+  $('#bars').innerHTML = ds.map(x => '<div class="bar" style="height:' + (x.total ? Math.max(4, x.done / x.total * 130) : 4) + 'px"></div>').join('');
+  $('#bl').innerHTML = days.map(d => '<span>' + DN[d.getDay()] + '</span>').join('');
+
+  let best = null;
+  S.habits.forEach(h => { const b = bestStreak(h); if (!best || b > best.n) best = {n:b, name:h.name}; });
+  $('#best').textContent = (best ? best.n : 0) + ' дн.';
+  $('#bestN').textContent = best && best.n ? best.name : 'Пока нет серий';
+
+  let stab = null;
+  S.habits.forEach(h => {
+    let s = 0, dn = 0;
+    for (let i = 0; i < 30; i++) {
+      const d = addDays(t, -i);
+      if (isSched(h, d)) { s++; if (isDone(h, d)) dn++; }
+    }
+    if (s >= 3) { const r = dn / s; if (!stab || r > stab.r) stab = {r:r, name:h.name}; }
+  });
+  $('#stab').textContent = stab ? Math.round(stab.r * 100) + '%' : '—';
+  $('#stabN').textContent = stab ? stab.name : 'Нужно больше данных';
+
+  const pre = t.getFullYear() + '-' + pad(t.getMonth() + 1) + '-';
+  let mon = 0;
+  Object.keys(S.log).forEach(k => {
+    if (k.startsWith(pre)) mon += Object.keys(S.log[k]).filter(id => S.habits.some(h => h.id === id)).length;
+  });
+  $('#mon').textContent = mon;
+
+  let hm = '';
+  for (let i = 83; i >= 0; i--) {
+    const d = addDays(t, -i), st = dayStat(d), r = st.total ? st.done / st.total : 0;
+    hm += '<i title="' + keyOf(d) + '" style="background:' + (r ? 'rgba(139,174,255,' + (0.25 + 0.75 * r).toFixed(2) + ')' : '') + '"></i>';
+  }
+  $('#heat').innerHTML = hm;
+}
+
+/* ---------- Календарь ---------- */
+let cal = new Date(); cal.setDate(1);
+let sel = keyOf(new Date());
+
+function renderCal(){
+  const y = cal.getFullYear(), m = cal.getMonth();
+  $('#calT').textContent = cal.toLocaleDateString('ru-RU', {month:'long', year:'numeric'});
+  const off = dowMon(new Date(y, m, 1)), dim = new Date(y, m + 1, 0).getDate(), tk = keyOf(new Date());
+  let h = WD.map(w => '<div class="wd">' + w + '</div>').join('');
+  for (let i = 0; i < off; i++) h += '<div></div>';
+  for (let d = 1; d <= dim; d++) {
+    const dt = new Date(y, m, d), k = keyOf(dt), st = dayStat(dt);
+    const r = st.total ? st.done / st.total : 0;
+    h += '<button class="cell' + (k === sel ? ' sel' : '') + (k === tk ? ' today' : '') + '" data-k="' + k + '"' + (k > tk ? ' disabled' : '') +
+      ' style="background:' + (r ? 'rgba(139,174,255,' + (0.2 + 0.6 * r).toFixed(2) + ')' : 'transparent') + '">' + d + '</button>';
+  }
+  $('#grid').innerHTML = h;
+  renderDay();
+}
+
+function renderDay(){
+  const dt = parseKey(sel), tk = keyOf(new Date());
+  $('#dayT').textContent = dt.toLocaleDateString('ru-RU', {weekday:'long', day:'numeric', month:'long'});
+  const list = S.habits.filter(h => isSched(h, dt));
+  const editable = sel <= tk;
+  $('#dayL').innerHTML = list.length
+    ? list.map(h => {
+        const dn = isDone(h, dt);
+        return '<div class="row"><div class="ico" style="--c:' + h.color + ';width:36px;height:36px;font-size:18px">' + esc(h.icon) + '</div>' +
+          '<div class="info" style="flex:1;min-width:0">' + esc(h.name) + (h.time ? '<div class="meta">' + h.time + '</div>' : '') + '</div>' +
+          '<button class="check' + (dn ? ' on' : '') + '" style="--c:' + h.color + ';width:30px;height:30px" data-day-check="' + h.id + '"' + (editable ? '' : ' disabled') + ' aria-label="Отметить">' + svg('i-check') + '</button></div>';
+      }).join('')
+    : '<div class="hint">В этот день привычек нет</div>';
+}
+
+/* ---------- Навигация и события ---------- */
+let view = 'home';
+function showView(v){
+  view = v;
+  document.querySelectorAll('.view').forEach(s => s.classList.toggle('on', s.id === 'v-' + v));
+  document.querySelectorAll('.tab').forEach((b, i) => {
+    const on = b.dataset.tab === v;
+    b.classList.toggle('on', on);
+    if (on) $('#pill').style.setProperty('--i', i);
+  });
+  if (v === 'home') renderHome();
+  if (v === 'stats') renderStats();
+  if (v === 'cal') renderCal();
+}
+
+function renderAll(){
+  renderHome();
+  if (view === 'stats') renderStats();
+  if (view === 'cal') renderCal();
+}
+
+$('#list').addEventListener('click', e => {
+  const c = e.target.closest('[data-check]');
+  if (c) { toggleHome(c.dataset.check); return; }
+  const card = e.target.closest('.card');
+  if (card) openHabit(card.dataset.id);
+});
+$('#tabs').addEventListener('click', e => {
+  const b = e.target.closest('.tab');
+  if (b) showView(b.dataset.tab);
+});
+$('#gear').onclick = openSettings;
+$('#avatar').onclick = openSettings;
+$('#fab').onclick = openAdd;
+$('#emptyAdd').onclick = openAdd;
+$('#prevM').onclick = () => { cal.setMonth(cal.getMonth() - 1); renderCal(); };
+$('#nextM').onclick = () => { cal.setMonth(cal.getMonth() + 1); renderCal(); };
+$('#grid').addEventListener('click', e => {
+  const b = e.target.closest('[data-k]');
+  if (!b || b.disabled) return;
+  sel = b.dataset.k;
+  renderCal();
+});
+$('#dayL').addEventListener('click', e => {
+  const b = e.target.closest('[data-day-check]');
+  if (!b || b.disabled) return;
+  const h = S.habits.find(x => x.id === b.dataset.dayCheck);
+  if (!h) return;
+  toggle(h, parseKey(sel));
+  Platform.haptic();
+  renderCal();
+});
+$('#wrap').addEventListener('click', e => { if (e.target.id === 'wrap') closeSheet(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeSheet(); });
+
+if (TG) { TG.ready(); TG.expand(); }
+applyTheme(S.settings.theme);
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { if (S.settings.theme === 'system') applyTheme('system'); });
+save();
+showView('home');
+})();
+</script>
+</body>
+</html>
